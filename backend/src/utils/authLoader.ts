@@ -9,7 +9,7 @@ export async function AuthUser(token?: string) {
 
     if(!token) return null;
 
-    const user = await prisma.userToken.findUnique({
+    const UserToken = await prisma.userToken.findUnique({
         where: {
             Token: token
         },
@@ -20,9 +20,9 @@ export async function AuthUser(token?: string) {
         }
     });
 
-    if (!user || !user.enabled) return null;
+    if (!UserToken || !UserToken.User.Enabled) return null;
 
-    return user;
+    return UserToken.User;
 }
 
 export function HashPW(password: string, salt: string) {
