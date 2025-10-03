@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Config {
+  Key   String @id @unique @db.VarChar(64)
+  Value String @db.VarChar(255)
+
+  @@index([Key])
+}
+
+enum DeviceType {
+  Web
+}
+
+model User {
+  Id       String  @id @unique @default(uuid(7))
+  Username String  @unique @db.VarChar(32)
+  Enabled  Boolean @default(true)
+
+  Password     String
+  PasswordSalt String
+
+  IsNodeAdmin Boolean @default(false)
+
+  CreatedAt DateTime @default(now())
+
+  UserToken                 UserToken[]
+  GuestOutboundConversation GuestOutboundConversation[]
+  Conversation              Conversation[]
+  UserInConversation        UserInConversation[]
+  MessageInConversation     MessageInConversation[]
+
+  @@index([Id])
+  @@index([Username])
+}
+
+model UserToken {
+  Token      String     @unique @db.VarChar(512)
+  UserId     String
+  DeviceName String     @default("Unknown Device")
+  DeviceType DeviceType @default(Web)
+
+  CreatedAt DateTime @default(now())
+
+  User User @relation(fields: [UserId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([Token, UserId])
+  @@unique([Token, UserId])
+}
+
+model GuestInboundConversation {
+  Server         String
+  RemoteUserId   String
+  ConversationId String
+
+  Token String @unique @db.VarChar(1024)
+
+  CreatedAt DateTime @default(now())
+
+  Conversation Conversation @relation(fields: [ConversationId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([Server, RemoteUserId, ConversationId])
+  @@unique([Server, RemoteUserId, ConversationId])
+  @@index([Server, RemoteUserId, ConversationId])
+}
+
+model GuestOutboundConversation {
+  Server               String
+  UserId               String
+  RemoteConversationId String
+
+  Token String @unique @db.VarChar(1024)
+
+  CreatedAt DateTime @default(now())
+
+  User User @relation(fields: [UserId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([Server, UserId, RemoteConversationId])
+  @@unique([Server, UserId, RemoteConversationId])
+  @@index([Server, UserId, RemoteConversationId])
+}
+
+model Conversation {
+  Id   String @id @unique @default(uuid(7))
+  Name String @db.VarChar(32)
+
+  IsPrivate Boolean @default(true)
+  AdminId   String?
+
+  CreatedAt DateTime @default(now())
+
+  UserInConversation       UserInConversation[]
+  Admin                    User?                      @relation(fields: [AdminId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+  GuestInboundConversation GuestInboundConversation[]
+
+  @@index([Id])
+}
+
+model UserInConversation {
+  UserId         String
+  ConversationId String
+
+  User         User         @relation(fields: [UserId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+  Conversation Conversation @relation(fields: [ConversationId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([UserId, ConversationId])
+  @@unique([UserId, ConversationId])
+  @@index([UserId, ConversationId])
+}
+
+model MessageInConversation {
+  Id             String @id @unique @default(uuid(7))
+  ConversationId String
+  AuthorId       String
+
+  Text String?
+
+  CreatedAt DateTime  @default(now())
+  UpdatedAt DateTime?
+
+  Attachments MessageInConversationAttachment[]
+  Author      User                              @relation(fields: [AuthorId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([Id, ConversationId])
+  @@index([Id])
+  @@index([Id, ConversationId])
+}
+
+model MessageInConversationAttachment {
+  Id        String @id @unique @default(uuid(7))
+  MessageId String
+
+  MIME   String @db.VarChar(32) // eg: image/png
+  Size   BigInt // in Bytes
+  Sha256 String @db.VarChar(512)
+
+  Message MessageInConversation @relation(fields: [MessageId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([Id])
+  @@index([Id, MessageId])
+}
