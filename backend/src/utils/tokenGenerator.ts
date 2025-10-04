@@ -1,5 +1,5 @@
 import crypto from 'crypto';
 
-export function generateRandomToken(): string {
-    return crypto.randomBytes(256).toString('hex');
+export function generateRandomToken(length: number = 256): string {
+    return crypto.randomBytes(length).toString('hex');
 }

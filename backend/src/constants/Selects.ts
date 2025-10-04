@@ -4,6 +4,7 @@ export const UserSelects = {
     PublicInfo: {
         Id: true,
         Username: true,
+        DisplayName: true,
         Enabled: true,
 
         IsNodeAdmin: true,

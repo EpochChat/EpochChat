@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
 interface AuthState {
-  user: kocXyz.User | null;
-  setUser: (user: kocXyz.User | null) => void;
+  user: EpochChat.Auth.AuthResult | null;
+  setUser: (user: EpochChat.Auth.AuthResult | null) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({

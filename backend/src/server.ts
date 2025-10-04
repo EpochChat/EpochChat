@@ -1,17 +1,22 @@
 import path from 'path';
 import fs from 'fs/promises';
-import { app } from './';
+import { app, server } from './';
 import express from 'express';
+import { Init } from './utils/initServer';
+import { MessageManager } from './managers/MessageManager';
+import { SocketManager } from './managers/SocketManager';
 
-export async function startServer(port: number | string) {
+let socketManager: SocketManager | null = null;
+let messageManager: MessageManager | null = null;
+
+async function startServer(port: number | string) {
     const __dirname = process.cwd();
     const routesDir = path.join(__dirname, 'dist', 'routes');
     const wwwDir = path.join(__dirname, 'www');
-    
+
+    await Init();
+
     try {
-        // Ensure routes directory exists
-        await fs.mkdir(routesDir, { recursive: true }).catch(() => {});
-        
         // Enable CORS for all requests
         app.use((req, res, next) => {
             res.header('Access-Control-Allow-Origin', '*');
@@ -22,12 +27,12 @@ export async function startServer(port: number | string) {
         // Register API routes
         const { registerRoutes } = await import('./utils/routeloader.js');
         await registerRoutes(app, routesDir, '/api');
-        
+
         // Check if www directory exists
         try {
             await fs.access(wwwDir);
             app.use(express.static(wwwDir));
-            
+
             // For any other requests, send index.html for SPA routing
             app.use((req, res, next) => {
                 if (req.path.startsWith('/api/')) return next();
@@ -40,19 +45,28 @@ export async function startServer(port: number | string) {
             });
         } catch {
             console.log('www directory not found, skipping static file serving');
-            
+
             // Just handle API routes if no frontend
             app.use((req, res, next) => {
                 if (req.path.startsWith('/api/')) return next();
                 res.status(404).json({ error: 'Route not found' });
             });
         }
-        
-        return app.listen(port, () => {
+
+        server.listen(port, () => {
             console.log(`Server running on http://localhost:${port}`);
         });
+
+        console.log('Initializing Manager instances...');
+
+        messageManager = new MessageManager();
+        socketManager = new SocketManager();
+
+        console.log('Manager initialization complete.');
     } catch (err) {
         console.error('Failed to start server:', err);
         throw err;
     }
 }
+
+export { startServer, messageManager, socketManager };

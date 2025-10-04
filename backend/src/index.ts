@@ -1,15 +1,27 @@
+/// <reference path="../../packages/types/src/global.d.ts" />
+
 import express from 'express';
 import { PrismaClient } from '../generated/prisma';
 import { startServer } from './server';
+import postgres from 'postgres'
+import { createServer } from 'http';
+import { Server as SocketIoServer } from 'socket.io';
+
+const PORT = process.env.PORT || 8080;
 
 const app = express();
-const PORT = process.env.PORT || 80;
+const server = createServer(app);
+const io = new SocketIoServer(server);
+
 
 const prisma = new PrismaClient();
+const psql = postgres(process.env.DATABASE_URL ?? "", {
+    publications: 'alltables'
+})
 
 app.use(express.json());
 
-export { app, prisma };
+export { app, server, io, prisma, psql };
 
 startServer(PORT).catch((err) => {
     console.error('Error starting server:', err);

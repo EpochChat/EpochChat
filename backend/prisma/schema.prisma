@@ -6,6 +6,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  
 }
 
 model Config {
@@ -20,12 +21,13 @@ enum DeviceType {
 }
 
 model User {
-  Id       String  @id @unique @default(uuid(7))
-  Username String  @unique @db.VarChar(32)
-  Enabled  Boolean @default(true)
+  Id          String  @id @unique @default(uuid(7))
+  Username    String  @unique @db.VarChar(32)
+  DisplayName String  @db.VarChar(32)
+  Enabled     Boolean @default(true)
 
   Password     String
-  PasswordSalt String
+  PasswordSalt String @db.VarChar(128)
 
   IsNodeAdmin Boolean @default(false)
 
@@ -44,7 +46,7 @@ model User {
 model UserToken {
   Token      String     @unique @db.VarChar(512)
   UserId     String
-  DeviceName String     @default("Unknown Device")
+  DeviceName String     @default("Unknown Device") @db.VarChar(64)
   DeviceType DeviceType @default(Web)
 
   CreatedAt DateTime @default(now())
@@ -96,8 +98,8 @@ model Conversation {
 
   CreatedAt DateTime @default(now())
 
-  UserInConversation       UserInConversation[]
   Admin                    User?                      @relation(fields: [AdminId], references: [Id], onUpdate: Cascade, onDelete: Cascade)
+  UserInConversation       UserInConversation[]
   GuestInboundConversation GuestInboundConversation[]
 
   @@index([Id])

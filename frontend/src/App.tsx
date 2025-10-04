@@ -6,6 +6,7 @@ import axios from "axios";
 import { Box, CircularProgress } from "@mui/material";
 import Login from "./pages/Login";
 import Sidebar from "./components/Sidebar";
+import { Base64 } from "js-base64";
 
 function App() {
   const { user, setUser } = useAuthStore();
@@ -13,12 +14,16 @@ function App() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem("token")) setLoaded(true);
+    if (!localStorage.getItem("userStore")) return setLoaded(true);
+
+    const userStore = JSON.parse(Base64.decode(localStorage.getItem("userStore") || "e30=")) as EpochChat.Frontend.UserStore;
+
+    if (!userStore.token) return setLoaded(true);
 
     axios
-      .get("/api/auth/me", {
+      .get(`${userStore.origin}/api/auth/me`, {
         headers: {
-          Authorization: localStorage.getItem("token") || "",
+          Authorization: userStore.token,
         },
       })
       .then((res) => {
@@ -73,8 +78,7 @@ function AppLoggedIn() {
           overflowY: "auto",
         }}
       >
-        <Routes>
-        </Routes>
+        <Routes></Routes>
       </Box>
     </Box>
   );

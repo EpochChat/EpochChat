@@ -1,0 +1,30 @@
+{
+  "name": "epochchat-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EpochChat monorepo with shared TypeScript types",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build:types && concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm run build:types && npm run dev --workspace=backend",
+    "dev:frontend": "npm run build:types && npm run dev --workspace=frontend",
+    "build": "npm run build:types && npm run build --workspaces --if-present",
+    "build:types": "npm run build --workspace=packages/types",
+    "build:backend": "npm run build:types && npm run build --workspace=backend",
+    "build:frontend": "npm run build:types && npm run build --workspace=frontend",
+    "clean": "npm run clean --workspaces --if-present",
+    "install:all": "npm install && npm install --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=11.0.0"
+  }
+}

@@ -1,25 +1,31 @@
 {
-  "name": "backend",
+  "name": "@epochchat/backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "start": "npx tsc && node ./dist/index.js",
-    "dev": "npx tsc --watch & node --watch ./dist/index.js",
-    "build": "npx tsc"
+    "start": "npm run build && node ./dist/index.js",
+    "dev": "concurrently \"tsc --build --watch\" \"node --watch ./dist/index.js\"",
+    "build": "tsc --build",
+    "clean": "rm -rf dist"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "EpochChat backend server",
   "devDependencies": {
     "@types/express": "^5.0.3",
-    "@types/node": "^24.5.2",
+    "concurrently": "^8.2.2",
     "typescript": "^5.9.2"
   },
   "dependencies": {
+    "@epochchat/types": "^1.0.0",
     "@prisma/client": "^6.16.2",
     "express": "^5.1.0",
     "joi": "^18.0.1",
-    "prisma": "^6.16.2"
+    "node-cache": "^5.1.2",
+    "postgres": "^3.4.7",
+    "prisma": "^6.16.2",
+    "socket.io": "^4.8.1",
+    "uuid": "^11.1.0"
   }
 }
